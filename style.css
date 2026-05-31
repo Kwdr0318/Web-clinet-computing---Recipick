@@ -1,0 +1,68 @@
+/*
+현재 css 작업중입니다. 아래 코드는 참고용으로만 활용하시고, 건의사항이 있는 경우 반드시 카카오톡 채팅방으로 알려주시기 바랍니다.
+
+노란배경 #FED663
+크림 #FFF8E8
+dark brown text #8B2A0B
+*/
+
+@font-face{ /*배달의 민족 주아체*/
+    font-family: "BM JUA";
+    src:url("./fonts/BMJUA_ttf.ttf")
+}
+
+@font-face{ /*검은고딕체*/
+    font-family: "Black Han Sans";
+    src:url("./fonts/BlackHanSans-Regular.ttf")
+}
+
+header{
+    background-color: #FFF8E8;
+}
+
+header > #logo{
+ font: 500;
+ color: #8B2A0B;
+}
+
+main{
+    background-color: #FED663;
+    color: #8B2A0B;
+}
+
+.memo_blue{
+    background-color: #86c9d8;
+    box-shadow: 5px 5px 15px 10px;
+}
+
+.memo_green{
+    background-color: #86d88a;
+    box-shadow: 5px 5px 15px 10px;
+}
+
+.memo_pink{
+    background-color: #d886b7;
+    box-shadow: 5px 5px 15px 10px;
+}
+
+/*modal 기본 형태*/
+.modal-overlay{
+    display: none;
+    z-index: 1000;
+    position: fixed;
+    top : 0; left : 0; right : 0; bottom : 0;
+    background: rgba(0, 0, 0, 0.4);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-overlay.show {display: flex;}
+
+.modal-box{
+    background-color: #FFF8E8; padding: 30px; border-radius: 8px; 
+}
+
+.button{
+    background-color: #FFF8E8;
+    border-radius: 10px;
+}
