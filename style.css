@@ -33,16 +33,19 @@ main{
 .memo_blue{
     background-color: #86c9d8;
     box-shadow: 5px 5px 15px 10px;
+    padding: 5px;
 }
 
 .memo_green{
     background-color: #86d88a;
     box-shadow: 5px 5px 15px 10px;
+    padding: 5px;
 }
 
 .memo_pink{
     background-color: #d886b7;
     box-shadow: 5px 5px 15px 10px;
+    padding: 5px;
 }
 
 /*modal 기본 형태*/
@@ -65,4 +68,22 @@ main{
 .button{
     background-color: #FFF8E8;
     border-radius: 10px;
+    padding:5px;
+}
+
+.input{
+    border-radius: 10px;
+    background-color: #FFF8E8;
+    padding:10px;
+}
+
+.dark{
+    background-color: #8B2A0B;
+    color:#FFF8E8
+}
+
+.team{
+    display:grid;
+    grid-auto-rows: 2;
+    grid-auto-columns: 3;
 }
