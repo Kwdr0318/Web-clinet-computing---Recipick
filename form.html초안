@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정보 입력 및 옵션 설정</title>
+    <style>
+        /* 1. 기본 스타일 초기화 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: #f4f6f9;
+            padding-top: 60px; 
+            transition: background-color 0.3s, color 0.3s; /* 부드러운 전환 효과 */
+        }
+
+        /* 2. 상단바(Navigation Bar) 스타일 - 항상 유지 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 1000;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        .navbar .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333333;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .navbar .menu a {
+            color: #555555;
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        /* 3. 뒤로가기 버튼 영역 스타일 - 항상 유지 */
+        .back-button-container {
+            padding: 20px 0 0 30px;
+            position: relative;
+            z-index: 999;
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: #495057;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+        .back-link:hover {
+            color: #007BFF; 
+        }
+        .back-link span {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        /* 4. 메인 폼 컨테이너 스타일 (가운데 흰 박스 제거) */
+        .form-container {
+            max-width: 600px; /* 입력창이 커진 만큼 컨테이너도 확장 */
+            margin: 40px auto 60px auto; 
+            padding: 0 20px;
+        }
+        .form-container h2 {
+            margin-bottom: 35px;
+            color: #333;
+            text-align: center;
+            font-size: 28px;
+            transition: color 0.3s;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #495057;
+            font-size: 16px;
+        }
+        
+        /* 입력 텍스트 받는 박스 대폭 확대 */
+        .form-group input {
+            width: 100%;
+            padding: 18px 20px; /* 안쪽 여백을 크게 키움 */
+            border: 2px solid #ced4da;
+            border-radius: 8px;
+            font-size: 18px; /* 글자 크기 확대 */
+            background-color: #ffffff;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.3s, color 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .form-group input:focus {
+            border-color: #007BFF;
+        }
+        
+        /* 제출 버튼 사이즈 축소 및 우측 정렬 */
+        .submit-btn {
+            width: auto; /* 100%에서 자동 너비로 변경 */
+            padding: 10px 25px; /* 크기 축소 */
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            float: right; /* 우측에 정렬 */
+        }
+        /* float 해제용 clear */
+        .form-container form::after {
+            content: "";
+            display: block;
+            clear: both;
+        }
+
+        /* 5. [신규] AI 레시피 결과 화면 스타일 */
+        .recipe-container {
+            display: none; /* 초기 상태 숨김 */
+            max-width: 600px;
+            margin: 40px auto 60px auto;
+            padding: 0 20px;
+        }
+        .recipe-container h2 {
+            margin-bottom: 35px;
+            color: #333;
+            text-align: center;
+            font-size: 28px;
+            transition: color 0.3s;
+        }
+        /* 스크롤바가 적용되는 핵심 내용 칸 */
+        .recipe-box {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            max-height: 320px; /* 고정 높이 제공 */
+            overflow-y: auto;   /* 내용 많아지면 세롤 스크롤바 생성 */
+            margin-bottom: 35px;
+            line-height: 1.8;
+            font-size: 16px;
+            transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+        }
+        /* 결과 화면 하단 버튼 배치를 위한 그룹 */
+        .recipe-btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .recipe-link-btn {
+            display: inline-block;
+            padding: 13px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-goback {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-goback:hover {
+            background-color: #5a6268;
+        }
+        .btn-play {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-play:hover {
+            background-color: #218838;
+        }
+
+        /* 6. 옵션 세팅창 스타일 */
+        .settings-container {
+            display: none; /* 기본 상태는 숨김 */
+            max-width: 600px;
+            margin: 40px auto 60px auto;
+            padding: 0 20px;
+        }
+        .settings-container h2 {
+            margin-bottom: 35px;
+            color: #333;
+            text-align: center;
+            font-size: 28px;
+            transition: color 0.3s;
+        }
+        .settings-box {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        .settings-item {
+            margin-bottom: 15px;
+        }
+
+        /* 7. 오른쪽 아래 고정 플로팅 버튼들 (Options / Close) */
+        .floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s;
+            z-index: 1001; /* 상단바보다 위에 위치 */
+        }
+        #options-btn {
+            background-color: #333333;
+            color: white;
+        }
+        #options-btn:hover {
+            background-color: #555555;
+        }
+        #close-btn {
+            display: none; /* 기본 상태는 숨김 */
+            background-color: #dc3545;
+            color: white;
+        }
+        #close-btn:hover {
+            background-color: #bd2130;
+        }
+
+        /* ==========================================
+           🌙 다크 모드 스타일 보완
+           ========================================== */
+        body.dark-mode {
+            background-color: #121212;
+            color: #f1f1f1;
+        }
+        body.dark-mode .navbar {
+            background-color: #1f1f1f;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        body.dark-mode .navbar .logo {
+            color: #ffffff;
+        }
+        body.dark-mode .navbar .menu a {
+            color: #b0b0b0;
+        }
+        body.dark-mode .back-link {
+            color: #e0e0e0;
+        }
+        body.dark-mode .form-container h2,
+        body.dark-mode .settings-container h2,
+        body.dark-mode .recipe-container h2 {
+            color: #ffffff;
+        }
+        body.dark-mode .form-group input {
+            background-color: #1e1e1e;
+            border-color: #444;
+            color: #f1f1f1;
+        }
+        body.dark-mode .settings-box,
+        body.dark-mode .recipe-box {
+            background-color: #1e1e1e;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+        }
+        body.dark-mode .floating-btn {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="#" class="logo">Recipick</a>
+        <nav class="menu">
+            <a href="team.html">About to Us</a>
+        </nav>
+    </header>
+
+    <div class="back-button-container">
+        <a href="main.html" class="back-link">
+            <span>&larr;</span>
+        </a>
+    </div>
+    
+    <main class="form-container" id="main-form">
+        <h2>정보 입력하기</h2>
+        <form id="input-form" onsubmit="showAiRecipe(event)">
+            <div class="form-group">
+                <input type="text" id="name" name="name" placeholder="이름을 입력하세요" required>
+            </div>
+            <button type="submit" class="submit-btn">제출하기</button>
+        </form>
+    </main>
+
+    <section class="recipe-container" id="recipe-panel">
+        <h2 id="recipe-title">[메뉴명] 레시피</h2>
+        <div class="recipe-box" id="recipe-content">
+            </div>
+        <div class="recipe-btn-group">
+            <a href="form.html" class="recipe-link-btn btn-goback">Go Back</a>
+            <a href="game.html" class="recipe-link-btn btn-play">Play</a>
+        </div>
+    </section>
+
+    <section class="settings-container" id="settings-panel">
+        <h2>정보 입력하기</h2> 
+        <div class="settings-box">
+            <h3>페이지 설정</h3>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+            <div class="settings-item">
+                <label><input type="checkbox" id="dark-mode-toggle"> 다크 모드 활성화</label>
+            </div>
+            <div class="settings-item">
+                <label><input type="checkbox" id="notification-toggle"> 알림 설정</label>
+            </div>
+        </div>
+    </section>
+
+    <button class="floating-btn" id="options-btn" onclick="toggleSettings(true)">Options</button>
+    <button class="floating-btn" id="close-btn" onclick="toggleSettings(false)">Close</button>
+
+    <script>
+        // 1. 화면 전환 함수 (Options / Close)
+        function toggleSettings(showSettings) {
+            const mainForm = document.getElementById('main-form');
+            const settingsPanel = document.getElementById('settings-panel');
+            const recipePanel = document.getElementById('recipe-panel');
+            const optionsBtn = document.getElementById('options-btn');
+            const closeBtn = document.getElementById('close-btn');
+
+            if (showSettings) {
+                // 세팅창을 열 때: 다른 모든 메인 컨텐츠판 감추기
+                mainForm.style.display = 'none';
+                recipePanel.style.display = 'none';
+                settingsPanel.style.display = 'block';
+                optionsBtn.style.display = 'none';
+                closeBtn.style.display = 'block';
+            } else {
+                // 세팅창을 닫을 때: 레시피가 생성된 상태면 레시피를 보여주고, 아니면 메인 폼 복구
+                if (recipePanel.dataset.active === "true") {
+                    recipePanel.style.display = 'block';
+                } else {
+                    mainForm.style.display = 'block';
+                }
+                settingsPanel.style.display = 'none';
+                optionsBtn.style.display = 'block';
+                closeBtn.style.display = 'none';
+            }
+        }
+
+        // 2. 다크 모드 토글 실제 작동 기능
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+        
+        darkModeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+        });
+
+        // 3. [신규 추가] 제출하기 버튼 클릭 시 동작하는 AI 레시피 노출 로직
+        function showAiRecipe(event) {
+            event.preventDefault(); // 기본 폼 전송 및 페이지 새로고침 차단
+            
+            const inputValue = document.getElementById('name').value;
+            const mainForm = document.getElementById('main-form');
+            const recipePanel = document.getElementById('recipe-panel');
+            const recipeTitle = document.getElementById('recipe-title');
+            const recipeContent = document.getElementById('recipe-content');
+            
+            // 텍스트 상단 타이틀 매핑
+            recipeTitle.textContent = `[${inputValue}] 레시피`;
+            
+            // 상태 체크용 속성 부여 (세팅창 닫을 때 백업용)
+            recipePanel.dataset.active = "true";
+            
+            // 스크롤바 테스트용 긴 예시 본문 데이터 주입
+            recipeContent.innerHTML = `
+                <p><strong>🤖 AI 셰프 가이드 분석 결과:</strong></p>
+                <p>사용자께서 입력해주신 신선한 데이터 핵심 키워드 <strong>'${inputValue}'</strong> 조리 가이드라인입니다.</p>
+                <hr style="margin: 15px 0; border:0; border-top: 1px dashed #ccc;">
+                <p><strong>[필수 식재료 계량]</strong></p>
+                <p>- 엄선된 ${inputValue} 베이스 재료 250g</p>
+                <p>- 풍미를 더해줄 깊은 맛 소스 2스푼</p>
+                <p>- 야채 가니시 및 소금, 후추 약간</p>
+                <br>
+                <p><strong>[단계별 세부 조리 방법]</strong></p>
+                <p>1. 메인 재료의 잡내를 제거하고 흐르는 깨끗한 물에 가볍게 세척하여 체에 밭쳐 둡니다.</p>
+                <p>2. 예열된 달궈진 팬에 올리브유를 두르고 중불에서 고루 향이 밸 수 있게 밑작업을 시작합니다.</p>
+                <p>3. 준비된 ${inputValue} 재료를 조심스럽게 팬에 투하한 후 겉면이 노릇해질 때까지 약 5분간 잘 저어가며 볶아냅니다.</p>
+                <p>4. 스크롤바 작동을 보여주기 위한 본문 텍스트 연장선입니다. 준비해 둔 특제 AI 비밀 소스를 전면에 고루 뿌려준 뒤, 불을 약불로 낮추어 중심부까지 간이 은은하게 밸 수 있도록 정성껏 졸여냅니다.</p>
+                <p>5. 마지막 단계로 불을 끄고 참기름 한 방울과 파슬리 가루를 얹어 풍미 깊은 요리를 플레이팅합니다.</p>
+                <br>
+                <p>🎉 축하합니다! 아주 훌륭한 맞춤형 요리가 설계되었습니다. 하단 버튼들을 이용하여 다음 코스로 이동해 보세요.</p>
+            `;
+            
+            // 입력창과 정보 입력하기 타이틀 숨기고 레시피 결과 출력
+            mainForm.style.display = 'none';
+            recipePanel.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
